@@ -1,4 +1,4 @@
-import { CommandInteraction } from 'discord.js'
+import { CommandInteraction, MessageFlags } from 'discord.js'
 import { Discord, Slash } from 'discordx'
 
 @Discord()
@@ -7,7 +7,7 @@ export class Ping {
     async ping(interaction: CommandInteraction) {
         await interaction.reply({
             content: 'Pong',
-            ephemeral: true,
+            flags: [MessageFlags.Ephemeral],
         })
     }
 }

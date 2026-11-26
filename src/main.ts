@@ -1,22 +1,37 @@
+import { NotBot } from '@discordx/utilities'
+import type { Interaction, Message } from 'discord.js'
+import { Events, IntentsBitField } from 'discord.js'
+import { Client } from 'discordx'
+import { ErrorHandler } from './bot/guards/error-handler'
 import { dirname, importx } from '@discordx/importer'
+import { env } from './lib/environment'
 
-import { bot } from './bot.js'
+export const bot = new Client({
+    botGuilds: [(client) => client.guilds.cache.map((g) => g.id)],
+
+    intents: [
+        IntentsBitField.Flags.Guilds,
+        IntentsBitField.Flags.GuildVoiceStates,
+    ],
+
+    presence: { status: 'online' },
+    guards: [NotBot, ErrorHandler],
+    silent: false, // Debug logs are disabled in silent mode
+})
+
+bot.once(Events.ClientReady, async () => {
+    await bot.clearApplicationCommands()
+    void bot.initApplicationCommands()
+    console.log('Bot started')
+})
+
+bot.on(Events.InteractionCreate, (i: Interaction) => bot.executeInteraction(i))
+bot.on(Events.MessageCreate, (m: Message) => void bot.executeCommand(m))
 
 async function run() {
-    // The following syntax should be used in the commonjs environment
-    //
-    // await importx(__dirname + "/{events,commands}/**/*.{ts,js}");
-
-    // The following syntax should be used in the ECMAScript environment
-    await importx(`${dirname(import.meta.url)}/{events,commands}/**/*.{ts,js}`)
-
-    // Let's start the bot
-    if (!process.env.BOT_TOKEN) {
-        throw Error('Could not find BOT_TOKEN in your environment')
-    }
-
-    // Log in with your bot token
-    await bot.login(process.env.BOT_TOKEN)
+    const path = `${dirname(import.meta.url)}/bot/{events,commands,jobs}/**/*.{ts,js}`
+    await importx(path)
+    await bot.login(env.BOT_TOKEN)
 }
 
 void run()

@@ -22,7 +22,7 @@ export class VCPacther {
 
                 const channelMemberOverwrite =
                     channel.permissionOverwrites.cache.find(
-                        (overwrite) => overwrite.id === member.id
+                        (overwrite) => overwrite.id === member.id,
                     )
                 if (channelMemberOverwrite) return
 
@@ -46,19 +46,16 @@ export class VCPacther {
 
                 const channelMemberOverwrite =
                     channel.permissionOverwrites.cache.find(
-                        (overwrite) => overwrite.id === member.id
+                        (overwrite) => overwrite.id === member.id,
                     )
                 if (!channelMemberOverwrite) return
 
-                if (
-                    !(
-                        channelMemberOverwrite.allow.has([
-                            'ViewChannel',
-                            'Connect',
-                        ]) &&
-                        channelMemberOverwrite.deny.has('ReadMessageHistory')
-                    )
-                )
+                if (!(
+                    channelMemberOverwrite.allow.has([
+                        'ViewChannel',
+                        'Connect',
+                    ]) && channelMemberOverwrite.deny.has('ReadMessageHistory')
+                ))
                     return
 
                 if (

@@ -1,5 +1,5 @@
 import { GuardFunction } from 'discordx'
-import { CommandInteraction, DiscordAPIError } from 'discord.js'
+import { CommandInteraction, DiscordAPIError, MessageFlags } from 'discord.js'
 
 export const ErrorHandler: GuardFunction = async (arg, _, next) => {
     try {
@@ -27,6 +27,10 @@ export const ErrorHandler: GuardFunction = async (arg, _, next) => {
         console.error(`${interaction.commandName} Error: ${message}`)
 
         if (interaction.deferred) interaction.editReply({ content: message })
-        else interaction.reply({ content: message, ephemeral: true })
+        else
+            interaction.reply({
+                content: message,
+                flags: [MessageFlags.Ephemeral],
+            })
     }
 }

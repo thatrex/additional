@@ -4,6 +4,7 @@ import {
     ChannelType,
     CommandInteraction,
     GuildMember,
+    MessageFlags,
 } from 'discord.js'
 import { Discord, Slash, SlashOption } from 'discordx'
 
@@ -23,10 +24,10 @@ export class Move {
         })
         channelTo: BaseGuildVoiceChannel,
 
-        interaction: CommandInteraction
+        interaction: CommandInteraction,
     ) {
-        await interaction.deferReply({ ephemeral: true })
-        
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] })
+
         const member = interaction.member as GuildMember
         const user = member.user
         const channelFrom = member.voice.channel
@@ -50,13 +51,13 @@ export class Move {
             Array.from(channelFrom.members.values()).map((member) =>
                 member.voice.setChannel(
                     channelTo,
-                    `moved by ${user.username} (${user.id})`
-                )
-            )
+                    `moved by ${user.username} (${user.id})`,
+                ),
+            ),
         )
 
         await interaction.editReply(
-            `Moved members from ${channelFrom} to ${channelTo}.`
+            `Moved members from ${channelFrom} to ${channelTo}.`,
         )
     }
 }

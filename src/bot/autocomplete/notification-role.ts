@@ -2,8 +2,8 @@ import {
     ApplicationCommandOptionChoiceData,
     AutocompleteInteraction,
 } from 'discord.js'
-import { isNotificationRole } from '../utils/is-notification-role.js'
-import { regex } from '../regex.js'
+import { isNotificationRole } from '../../utils/is-notification-role'
+import { regex } from '../../lib/regex'
 
 const parsName = (str: string) => {
     const s = str.replace(regex.notificationRolePrefix, '')
@@ -12,7 +12,7 @@ const parsName = (str: string) => {
 
 export const autocomplete = (
     i: AutocompleteInteraction,
-    mixin: ApplicationCommandOptionChoiceData<string>[] = []
+    mixin: ApplicationCommandOptionChoiceData<string>[] = [],
 ) => {
     const val = i.options.getFocused().toLowerCase()
     const filter = (v: string) => v.includes(val) || val.includes(v)

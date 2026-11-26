@@ -3,10 +3,11 @@ import {
     CommandInteraction,
     GuildChannel,
     GuildMember,
+    MessageFlags,
 } from 'discord.js'
 import { Discord, Slash, SlashOption } from 'discordx'
-import { autocomplete } from '../autocomplete/notification-role.js'
-import { regex } from '../regex.js'
+import { autocomplete } from '../autocomplete/notification-role'
+import { regex } from '../../lib/regex'
 
 @Discord()
 export class Notify {
@@ -28,7 +29,7 @@ export class Notify {
         })
         message: string | undefined,
 
-        interaction: CommandInteraction
+        interaction: CommandInteraction,
     ) {
         const member = interaction.member as GuildMember
         const channel = interaction.channel as GuildChannel
@@ -37,27 +38,27 @@ export class Notify {
             member.permissions.has('MentionEveryone') ||
             channel.permissionsFor(member).has('MentionEveryone') ||
             !!member.roles.cache.find(
-                (r) => r.name.toLowerCase() === '@notifier'
+                (r) => r.name.toLowerCase() === '@notifier',
             )
 
         if (!hasPerms) {
             await interaction.reply({
                 content: 'Sorry, you dont have permission to do that.',
-                ephemeral: true,
+                flags: [MessageFlags.Ephemeral],
             })
             return
         }
 
         const notificationRole = interaction
             .guild!.roles.cache.filter((r) =>
-                regex.notificationRolePrefix.test(r.name)
+                regex.notificationRolePrefix.test(r.name),
             )
             .find((r) => r.id === id)
 
         if (!notificationRole) {
             await interaction.reply({
                 content: 'Sorry, that is not a notification role.',
-                ephemeral: true,
+                flags: [MessageFlags.Ephemeral],
             })
             return
         }

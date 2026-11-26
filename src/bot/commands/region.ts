@@ -6,6 +6,7 @@ import {
     CommandInteraction,
     DiscordAPIError,
     GuildMember,
+    MessageFlags,
     VoiceRegion,
 } from 'discord.js'
 import { Discord, Slash, SlashGroup, SlashOption } from 'discordx'
@@ -49,9 +50,9 @@ export class Region {
         })
         id: string,
 
-        interaction: CommandInteraction
+        interaction: CommandInteraction,
     ) {
-        await interaction.deferReply({ ephemeral: true })
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] })
 
         const channel = interaction.channel
         const member = interaction.member as GuildMember
@@ -72,7 +73,7 @@ export class Region {
         try {
             await channel.setRTCRegion(
                 rtcRegion,
-                `set by ${user.username} (${user.id})`
+                `set by ${user.username} (${user.id})`,
             )
         } catch (error) {
             if (error instanceof DiscordAPIError && error.code === 50035) {
@@ -91,7 +92,7 @@ export class Region {
 
     @Slash({ description: 'Get voice channel region' })
     async get(interaction: CommandInteraction) {
-        await interaction.deferReply({ ephemeral: true })
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] })
 
         const channel = interaction.channel
 
