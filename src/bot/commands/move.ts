@@ -11,8 +11,9 @@ import { Discord, Slash, SlashOption } from 'discordx'
 @Discord()
 export class Move {
     @Slash({
-        description: 'Move everyone to another voice channel',
         name: 'move',
+        description: 'Move everyone to another voice channel',
+        defaultMemberPermissions: ['MoveMembers'],
     })
     async move(
         @SlashOption({

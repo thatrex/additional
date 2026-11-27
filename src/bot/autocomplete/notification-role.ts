@@ -3,7 +3,7 @@ import {
     AutocompleteInteraction,
 } from 'discord.js'
 import { isNotificationRole } from '../../utils/is-notification-role'
-import { regex } from '../../lib/regex'
+import { regex } from '$lib/regex'
 
 const parsName = (str: string) => {
     const s = str.replace(regex.notificationRolePrefix, '')

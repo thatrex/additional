@@ -7,7 +7,7 @@ import {
 } from 'discord.js'
 import { Discord, Slash, SlashOption } from 'discordx'
 import { autocomplete } from '../autocomplete/notification-role'
-import { regex } from '../../lib/regex'
+import { regex } from '$lib/regex'
 
 @Discord()
 export class Notify {
