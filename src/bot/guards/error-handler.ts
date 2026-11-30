@@ -1,36 +1,48 @@
 import { GuardFunction } from 'discordx'
 import { CommandInteraction, DiscordAPIError, MessageFlags } from 'discord.js'
+import { DrizzleQueryError } from 'drizzle-orm'
 
 export const ErrorHandler: GuardFunction = async (arg, _, next) => {
     try {
         await next()
     } catch (error) {
-        const argObj = arg instanceof Array ? arg[0] : arg
-        const isInteraction = argObj instanceof CommandInteraction
+        const interaction = arg instanceof Array ? arg[0] : arg
+        const isCommandInteraction = interaction instanceof CommandInteraction
 
-        if (!isInteraction) {
-            console.error('Event Error:', error)
-            return
+        let message = 'Sorry, something went wrong.'
+
+        switch (true) {
+            case error instanceof DiscordAPIError &&
+                [50001, 50013].includes(Number(error.code)):
+                message = `Sorry, I don't have permission to do that.`
+                break
+            case error instanceof DrizzleQueryError:
+                message = 'Sorry, a database query failed.'
+                break
+            case error instanceof Error:
+                message = error.message
+                break
         }
 
-        const interaction = argObj
+        console.error(error)
 
-        let message = error instanceof Error ? error.message : 'unknown'
+        if (!isCommandInteraction) return
 
-        if (
-            error instanceof DiscordAPIError &&
-            [50001, 50013].includes(error.code as number)
-        ) {
-            message = `Sorry, I don't have permission to do that.`
+        const ci = interaction
+
+        switch (true) {
+            case ci.deferred:
+                await ci.editReply({ content: message })
+                break
+            case ci.replied:
+                await ci.followUp({ content: message })
+                break
+            default:
+                await ci.reply({
+                    content: message,
+                    flags: MessageFlags.Ephemeral,
+                })
+                break
         }
-
-        console.error(`${interaction.commandName} Error: ${message}`)
-
-        if (interaction.deferred) interaction.editReply({ content: message })
-        else
-            interaction.reply({
-                content: message,
-                flags: [MessageFlags.Ephemeral],
-            })
     }
 }
